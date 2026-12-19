@@ -1,4 +1,6 @@
 ---
+title: "Using the Kilo Code Provider"
+description: "The built-in Kilo Code provider gives you access to top AI models with one account. Setup and sign-in guide."
 sidebar_label: Kilo Code Provider
 ---
 
@@ -10,13 +12,11 @@ Kilo Code provides its own built-in API provider that gives you access to the la
 
 ## Getting Started
 
-When you sign up for Kilo Code, you can start immediately with free models, or top up your account for the first time to get bonus credits.
-
-To claim your bonus credits:
+When you sign up for Kilo Code, you can start immediately with free models, or add credits to your account to access premium models.
 
 1. **Sign up:** Complete the registration process
-2. **First top-up:** Add funds to your account and get $20 bonus credits
-3. **Start Coding:** Enjoy your $20 in free credits
+2. **Add credits:** Top up your account at [app.kilo.ai](https://app.kilo.ai/profile)
+3. **Start Coding:** Use 500+ models including the latest frontier coding models
 
 ## Registration Process
 
@@ -60,11 +60,13 @@ With the Kilo Code provider, if you sign up with Google you can also connect oth
 3. Under "Link a New account" select the type of account to link
 4. Complete the OAuth authorization, and you'll see your connected accounts!
 
+If you sign in with a new method whose email already belongs to a Kilo account, Kilo creates a short-lived pending link instead of stopping with an error. It asks you to confirm that you own the existing account before adding the method, using a code sent to the account's email address or a sign-in with a method the account already has. Nothing is attached until you confirm from the same browser or app; an email alone cannot approve the link.
+
 <!-- <img src="/docs/img/kilo-provider/connected-accounts.png" alt="Connect account screen" width="600" /> -->
 
 ## Tips and Notes
 
-- **Free Credits:** New users receive free credits to explore Kilo Code's capabilities
+- **Free Models:** New users can start with free models to explore Kilo Code's capabilities
 - **Identity Verification:** The temporary hold system ensures service reliability while preventing misuse
 - **Seamless Integration:** No need to manage multiple API keys or provider configurations
 - **Latest Models:** Automatic access to the most current frontier coding models

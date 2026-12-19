@@ -7,8 +7,6 @@ description: "How to use MCP servers in Kilo Code"
 
 Model Context Protocol (MCP) extends Kilo Code's capabilities by connecting to external tools and services. This guide covers everything you need to know about using MCP with Kilo Code.
 
-{% youtube url="https://youtu.be/6O9RQoQRX8A" caption="Demonstrating MCP installation in Kilo Code" /%}
-
 ## Configuring MCP Servers
 
 {% tabs %}
@@ -23,13 +21,15 @@ MCP server configurations are stored inside the main Kilo config file. There are
 
 ### Editing MCP Settings
 
-You can edit MCP settings from the Kilo Code settings UI:
+You can manage existing MCP servers from the Kilo Code settings UI:
 
 1. Click the {% codicon name="gear" /%} icon in the sidebar toolbar to open Settings.
 2. Click the `Agent Behaviour` tab on the left side.
 3. Select the `MCP Servers` sub-tab.
 
-From here you can add, edit, enable/disable, and delete MCP servers. Changes are written directly to the appropriate config file.
+From here you can browse the Marketplace to install servers, view server status, toggle servers on or off, sign in to OAuth-enabled servers or reset their sign-in, remove servers, and edit existing servers. Editing a local server lets you change its **Command**, **Arguments** (one per line), and **Environment Variables**. Editing a remote server lets you change its **Server URL** and **OAuth** settings.
+
+To add a custom server, or to configure HTTP headers for a remote server, edit a Kilo config file directly under the top-level `mcp` key (or ask the agent to add it for you). For project-specific servers, edit `./kilo.json` or `./kilo.jsonc` if your project already has one; otherwise use `./.kilo/kilo.json` or `./.kilo/kilo.jsonc` for a cleaner setup. For servers you want in every workspace, use `~/.config/kilo/kilo.json` or `~/.config/kilo/kilo.jsonc`.
 
 ### Config Format
 
@@ -47,7 +47,7 @@ MCP servers are configured under the `mcp` key in `kilo.jsonc`:
         "API_KEY": "your_api_key"
       },
       "enabled": true,
-      "timeout": 10000
+      "timeout": 30000
     }
   }
 }
@@ -65,7 +65,7 @@ MCP servers are configured under the `mcp` key in `kilo.jsonc`:
         "Authorization": "Bearer your-token"
       },
       "enabled": true,
-      "timeout": 15000
+      "timeout": 30000
     }
   }
 }
@@ -74,26 +74,14 @@ MCP servers are configured under the `mcp` key in `kilo.jsonc`:
 Remote servers support OAuth 2.0 authentication. If the server supports it, Kilo Code will automatically start the OAuth flow when you connect. You can also disable OAuth with `"oauth": false`.
 
 {% /tab %}
-{% tab label="VSCode (Legacy)" %}
-
-MCP server configurations can be managed at two levels: **global** (applies across all workspaces) and **project-level** (specific to a single project). Project-level configuration takes precedence over global settings.
-
-| Scope       | Path                 | Description                                                     |
-| ----------- | -------------------- | --------------------------------------------------------------- |
-| **Global**  | `mcp_settings.json`  | Accessible via VS Code settings. Applies across all workspaces. |
-| **Project** | `.kilocode/mcp.json` | In your project root. Auto-detected by Kilo Code.               |
-
-Project-level configs can be committed to version control to share with your team.
-
-{% /tab %}
 {% tab label="CLI" %}
 
 The CLI accepts several config filenames. The recommended file is `kilo.json`:
 
-| Scope       | Recommended Path                     | Also supported                                                 |
-| ----------- | ------------------------------------ | -------------------------------------------------------------- |
-| **Global**  | `~/.config/kilo/kilo.json`           | `kilo.jsonc`, `opencode.json`, `opencode.jsonc`, `config.json` |
-| **Project** | `./kilo.json` or `./.kilo/kilo.json` | `kilo.jsonc`, `opencode.jsonc`, `opencode.json`                |
+| Scope | Recommended Path | Also supported |
+|---|---|---|
+| **Global** | `~/.config/kilo/kilo.json` | `kilo.jsonc`, `opencode.json`, `opencode.jsonc`, `config.json` |
+| **Project** | `./kilo.json` or `./.kilo/kilo.json` | `kilo.jsonc`, `opencode.jsonc`, `opencode.json` |
 
 {% /tab %}
 {% /tabs %}
@@ -101,32 +89,9 @@ The CLI accepts several config filenames. The recommended file is `kilo.json`:
 ## Configuration Format
 
 {% tabs %}
-{% tab label="VSCode (Legacy)" %}
-
-Both global and project-level files use a JSON format with a `mcpServers` object containing named server configurations:
-
-```json
-{
-  "mcpServers": {
-    "server1": {
-      "command": "python",
-      "args": ["/path/to/server.py"],
-      "env": {
-        "API_KEY": "your_api_key"
-      },
-      "alwaysAllow": ["tool1", "tool2"],
-      "disabled": false
-    }
-  }
-}
-```
-
-_Example of MCP Server config in Kilo Code (STDIO Transport)_
-
-{% /tab %}
 {% tab label="VSCode" %}
 
-In the VS Code extension, open **Settings → MCP** and click **Add Server** to configure a new server through the UI. You can also edit the config files directly — see the **CLI** tab for the JSON format.
+In the VS Code extension, open **Settings → Agent Behaviour → MCP Servers** to manage existing servers, or click **Browse Marketplace** to install one. To add a custom server, edit `kilo.jsonc` / `kilo.json` directly (see the **CLI** tab for the JSON format) or ask the agent to add it for you.
 
 {% /tab %}
 {% tab label="CLI" %}
@@ -157,7 +122,7 @@ MCP supports two main transport types:
 - **Local (STDIO)**: Servers run as a child process on your machine, communicating over stdin/stdout.
 - **Remote (HTTP/SSE)**: Servers hosted over HTTP/HTTPS. Kilo Code tries `StreamableHTTP` first, then falls back to `SSE` automatically.
 
-For more details, see [STDIO & SSE Transports](server-transports).
+For more details, see [Server Transports](server-transports).
 
 ### STDIO Transport
 
@@ -174,28 +139,9 @@ For more in-depth information about how STDIO transport works, see [STDIO Transp
 STDIO configuration example:
 
 {% tabs %}
-{% tab label="VSCode (Legacy)" %}
-
-```json
-{
-  "mcpServers": {
-    "local-server": {
-      "command": "node",
-      "args": ["/path/to/server.js"],
-      "env": {
-        "API_KEY": "your_api_key"
-      },
-      "alwaysAllow": ["tool1", "tool2"],
-      "disabled": false
-    }
-  }
-}
-```
-
-{% /tab %}
 {% tab label="VSCode" %}
 
-In the VS Code extension, open **Settings → MCP**, click **Add Server**, and choose **Local (stdio)**. Fill in the command, arguments, and optional environment variables through the UI. You can also edit the config files directly — see the **CLI** tab for the JSON format.
+In the VS Code extension, open **Settings → Agent Behaviour → MCP Servers** and edit an existing local server to change its **Command**, **Arguments** (one per line), and **Environment Variables**. To add a new local server, edit `kilo.jsonc` / `kilo.json` directly (see the **CLI** tab for the JSON format) or ask the agent to add it for you.
 
 {% /tab %}
 {% tab label="CLI" %}
@@ -217,13 +163,13 @@ In the VS Code extension, open **Settings → MCP**, click **Add Server**, and c
 
 #### Local Server Options
 
-| Option        | Type    | Required | Description                                                           |
-| ------------- | ------- | -------- | --------------------------------------------------------------------- |
-| `type`        | String  | Yes      | Must be `"local"`.                                                    |
-| `command`     | Array   | Yes      | Command and arguments to run the MCP server.                          |
-| `environment` | Object  | No       | Environment variables to set when running the server.                 |
-| `enabled`     | Boolean | No       | Enable or disable the MCP server on startup.                          |
-| `timeout`     | Number  | No       | Timeout in ms for fetching tools from the MCP server. Default: 30000. |
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `type` | String | Yes | Must be `"local"`. |
+| `command` | Array | Yes | Command and arguments to run the MCP server. |
+| `environment` | Object | No | Environment variables to set when running the server. |
+| `enabled` | Boolean | No | Enable or disable the MCP server on startup. |
+| `timeout` | Number | No | Timeout in ms for fetching tools from the MCP server. Default: 30000. |
 
 {% /tab %}
 {% /tabs %}
@@ -238,28 +184,9 @@ Used for remote servers accessed over HTTP/HTTPS:
 - Allows centralized deployment and management
 
 {% tabs %}
-{% tab label="VSCode (Legacy)" %}
-
-```json
-{
-  "mcpServers": {
-    "remote-server": {
-      "type": "streamable-http",
-      "url": "https://your-server-url.com/mcp",
-      "headers": {
-        "Authorization": "Bearer your-token"
-      },
-      "alwaysAllow": ["tool3"],
-      "disabled": false
-    }
-  }
-}
-```
-
-{% /tab %}
 {% tab label="VSCode" %}
 
-In the VS Code extension, open **Settings → MCP**, click **Add Server**, and choose **Remote (HTTP)**. Enter the server URL and optional headers through the UI. You can also edit the config files directly — see the **CLI** tab for the JSON format.
+In the VS Code extension, open **Settings → Agent Behaviour → MCP Servers** and edit an existing remote server to change its **Server URL** and **OAuth** settings. To add a new remote server or configure HTTP headers, edit `kilo.jsonc` / `kilo.json` directly (see the **CLI** tab for the JSON format) or ask the agent to add it for you.
 
 {% /tab %}
 {% tab label="CLI" %}
@@ -281,20 +208,22 @@ In the VS Code extension, open **Settings → MCP**, click **Add Server**, and c
 
 #### Remote Server Options
 
-| Option    | Type    | Required | Description                                                           |
-| --------- | ------- | -------- | --------------------------------------------------------------------- |
-| `type`    | String  | Yes      | Must be `"remote"`.                                                   |
-| `url`     | String  | Yes      | URL of the remote MCP server.                                         |
-| `enabled` | Boolean | No       | Enable or disable the MCP server on startup.                          |
-| `headers` | Object  | No       | HTTP headers to send with requests.                                   |
-| `timeout` | Number  | No       | Timeout in ms for fetching tools from the MCP server. Default: 30000. |
+| Option | Type | Required | Description |
+|---|---|---|---|
+| `type` | String | Yes | Must be `"remote"`. |
+| `url` | String | Yes | URL of the remote MCP server. |
+| `enabled` | Boolean | No | Enable or disable the MCP server on startup. |
+| `headers` | Object | No | HTTP headers to send with requests. |
+| `timeout` | Number | No | Timeout in ms for fetching tools from the MCP server. Default: 30000. |
 
 {% /tab %}
 {% /tabs %}
 
 ### SSE Transport
 
-    ⚠️ DEPRECATED: The SSE Transport has been deprecated as of MCP specification version 2025-03-26. Please use the HTTP Stream Transport instead, which implements the new Streamable HTTP transport specification.
+{% callout type="warning" %}
+**DEPRECATED:** The SSE Transport has been deprecated as of MCP specification version 2025-03-26. Please use the HTTP Stream Transport instead, which implements the new Streamable HTTP transport specification.
+{% /callout %}
 
 Used for remote servers accessed over HTTP/HTTPS:
 
@@ -310,77 +239,68 @@ SSE configuration example:
 
 ```json
 {
-  "mcpServers": {
+  "mcp": {
     "remote-server": {
+      "type": "remote",
       "url": "https://your-server-url.com/mcp",
       "headers": {
         "Authorization": "Bearer your-token"
       },
-      "alwaysAllow": ["tool3"],
-      "disabled": false
+      "enabled": true
     }
   }
 }
 ```
 
+Remote servers use this same config format. Kilo Code connects with Streamable HTTP first and automatically falls back to SSE when needed. To auto-approve tools, use the top-level `permission` key (see [Auto Approve Tools](#auto-approve-tools)).
+
 ## Managing MCP Servers
 
 {% tabs %}
-{% tab label="VSCode (Legacy)" %}
-
-### Editing MCP Settings Files
-
-You can edit both global and project-level MCP configuration files directly from the Kilo Code settings.
-
-1. Click the {% codicon name="gear" /%} icon in the top navigation of the Kilo Code pane to open `Settings`.
-2. Click the `Agent Behaviour` tab on the left side
-3. Select the `MCP Servers` sub-tab
-4. Click the appropriate button:
-   - **`Edit Global MCP`**: Opens the global `mcp_settings.json` file.
-   - **`Edit Project MCP`**: Opens the project-specific `.kilocode/mcp.json` file. If this file doesn't exist, Kilo Code will create it for you.
-
-{% image src="/docs/img/using-mcp-in-kilo-code/mcp-installed-config.png" alt="Edit Global MCP and Edit Project MCP buttons" width="600" caption="Edit Global MCP and Edit Project MCP buttons" /%}
-
-### Deleting a Server
-
-1. Press the {% codicon name="trash" /%} next to the MCP server you would like to delete
-2. Press the `Delete` button on the confirmation box
-
-{% image src="/docs/img/using-mcp-in-kilo-code/using-mcp-in-kilo-code-5.png" alt="Delete confirmation box" width="400" caption="Delete confirmation box" /%}
-
-### Restarting a Server
-
-1. Press the {% codicon name="refresh" /%} button next to the MCP server you would like to restart
-
-### Enabling or Disabling a Server
-
-1. Press the {% codicon name="activate" /%} toggle switch next to the MCP server to enable/disable it
-
-{% /tab %}
 {% tab label="VSCode" %}
 
-In the VS Code extension, manage MCP servers from **Settings → MCP**:
+In the VS Code extension, manage MCP servers from **Settings → Agent Behaviour → MCP Servers**:
 
-- **Add a server**: Click **Add Server** and fill in the details
+- **Install a server**: Click **Browse Marketplace** to browse and install servers
 - **Enable/disable**: Toggle a server on or off without removing its configuration
-- **Delete**: Remove a server from the list
+- **Sign in / Reset sign-in**: Authenticate with OAuth-enabled remote servers, or reset their sign-in
+- **Edit**: Open an existing server to update its command, arguments, environment variables, URL, or OAuth settings
+- **Remove**: Delete a server from the list
 
-The extension also supports the `{env:VARIABLE_NAME}` syntax in config files to reference environment variables (see the **CLI** tab for details).
+To add a custom server, edit `kilo.jsonc` / `kilo.json` directly or ask the agent to add it. The extension also supports the `{env:VARIABLE_NAME}` syntax in config files to reference environment variables (see the **CLI** tab for details).
 
 {% /tab %}
 {% tab label="CLI" %}
 
 ### CLI Commands
 
-| Command           | Description                     |
-| ----------------- | ------------------------------- |
-| `kilo mcp list`   | List all configured MCP servers |
-| `kilo mcp add`    | Add an MCP server               |
-| `kilo mcp auth`   | Authenticate with an MCP server |
-| `kilo mcp logout` | Log out from an MCP server      |
-| `kilo mcp debug`  | Debug an MCP server connection  |
+| Command | Description |
+|---|---|
+| `kilo mcp list` | List all configured MCP servers |
+| `kilo mcp add` | Add an MCP server |
+| `kilo mcp auth` | Authenticate with an MCP server |
+| `kilo mcp logout` | Log out from an MCP server |
+| `kilo mcp debug` | Debug an MCP server connection |
+
+### Enabling or Disabling a Server
 
 Inside the interactive TUI, use the `/mcps` slash command to toggle MCP servers on or off.
+
+You can also edit your config directly. Set `enabled` to `false` to disable a server without deleting it, or `true` to enable it again:
+
+```json
+{
+  "mcp": {
+    "my-server": {
+      "type": "local",
+      "command": ["npx", "-y", "my-mcp-command"],
+      "enabled": false
+    }
+  }
+}
+```
+
+Run `kilo mcp list` to verify the server status.
 
 ### Environment Variables
 
@@ -408,16 +328,12 @@ Use `{env:VARIABLE_NAME}` syntax in config files to reference environment variab
 {% tabs %}
 {% tab label="VSCode" %}
 
-Set the `timeout` field (in milliseconds) in the server's config entry. The default is 10 seconds for local servers and 15 seconds for remote servers.
+Set the `timeout` field (in milliseconds) in the server's config entry. The default is 30000 (30 seconds) for both local and remote servers.
 
 {% /tab %}
-{% tab label="VSCode (Legacy)" %}
+{% tab label="CLI" %}
 
-To set the maximum time to wait for a response after a tool call to the MCP server:
-
-1. Click the `Network Timeout` pulldown at the bottom of the individual MCP server's config box and change the time. Default is 1 minute but it can be set between 30 seconds and 5 minutes.
-
-{% image src="/docs/img/using-mcp-in-kilo-code/using-mcp-in-kilo-code-6.png" alt="Network Timeout pulldown" width="400" caption="Network Timeout pulldown" /%}
+Set the `timeout` field (in milliseconds) in the server's config entry. The default is 30000 (30 seconds).
 
 {% /tab %}
 {% /tabs %}
@@ -443,76 +359,62 @@ MCP tool calls use the same permission system as built-in tools. Each MCP tool's
 ```
 
 {% /tab %}
-{% tab label="VSCode (Legacy)" %}
+{% tab label="CLI" %}
 
-MCP tool auto-approval works on a per-tool basis and is disabled by default. To configure auto-approval:
+Add `permission` entries to your config to auto-approve specific tools. MCP tool keys use the server name, an underscore, then the tool name:
 
-1. First enable the global "Use MCP servers" auto-approval option in [auto-approving-actions](/docs/getting-started/settings/auto-approving-actions)
-2. Navigate to Settings > Agent Behaviour > MCP Servers, then locate the specific tool you want to auto-approve
-3. Check the `Always allow` checkbox next to the tool name
-
-{% image src="/docs/img/using-mcp-in-kilo-code/using-mcp-in-kilo-code-7.png" alt="Always allow checkbox for MCP tools" width="120" caption="Always allow checkbox for MCP tools" /%}
-
-When enabled, Kilo Code will automatically approve this specific tool without prompting. Note that the global "Use MCP servers" setting takes precedence - if it's disabled, no MCP tools will be auto-approved.
+```json
+{
+  "mcp": {
+    "my-server": {
+      "type": "local",
+      "command": ["npx", "-y", "my-mcp-server"],
+      "enabled": true
+    }
+  },
+  "permission": {
+    "my-server_tool1": "allow",
+    "my-server_tool2": "allow"
+  }
+}
+```
 
 {% /tab %}
 {% /tabs %}
 
-## Platform-Specific MCP Configuration Examples
+## Platform-Specific Local Server Commands
+
+Local MCP server instructions are often written as shell commands, such as `npx -y @modelcontextprotocol/server-puppeteer`. Use the right command format for your operating system.
 
 {% tabs %}
-{% tab label="VSCode (Legacy)" %}
-
-### Windows Configuration Example
-
-When setting up MCP servers on Windows, you'll need to use the Windows Command Prompt (`cmd`) to execute commands. Here's an example of configuring a Puppeteer MCP server on Windows:
-
-```json
-{
-  "mcpServers": {
-    "puppeteer": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-puppeteer"]
-    }
-  }
-}
-```
-
-This Windows-specific configuration:
-
-- Uses the `cmd` command to access the Windows Command Prompt
-- Uses `/c` to tell cmd to execute the command and then terminate
-- Uses `npx` to run the package without installing it permanently
-- The `-y` flag automatically answers "yes" to any prompts during installation
-- Runs the `@modelcontextprotocol/server-puppeteer` package which provides browser automation capabilities
-
-{% callout type="note" %}
-For macOS or Linux, you would use a different configuration:
-
-```json
-{
-  "mcpServers": {
-    "puppeteer": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-puppeteer"]
-    }
-  }
-}
-```
-
-{% /callout %}
-
-{% /tab %}
 {% tab label="VSCode" %}
 
-In the VS Code extension, use **Settings → MCP → Add Server** to add any of the examples below through the UI. You can also edit the config files directly — see the **CLI** tab for the JSON format.
+In the VS Code extension, open **Settings → Agent Behaviour → MCP Servers** and edit an existing local server, or add the server by editing `kilo.jsonc` / `kilo.json` directly (or ask the agent to add it). Use the server name as the key under `mcp`.
+
+### Windows
+
+Use `cmd` as the command and pass the package command as arguments:
+
+| Field | Value |
+|---|---|
+| **Command** | `cmd` |
+| **Arguments** | `/c`, `npx`, `-y`, `@modelcontextprotocol/server-puppeteer` (one per line) |
+
+### macOS and Linux
+
+Use the executable directly:
+
+| Field | Value |
+|---|---|
+| **Command** | `npx` |
+| **Arguments** | `-y`, `@modelcontextprotocol/server-puppeteer` (one per line) |
 
 {% /tab %}
 {% tab label="CLI" %}
 
 ### Windows
 
-When setting up local MCP servers on Windows, use the full `cmd` invocation in the `command` array:
+Use the full `cmd` invocation in the `command` array:
 
 ```json
 {
@@ -526,7 +428,28 @@ When setting up local MCP servers on Windows, use the full `cmd` invocation in t
 }
 ```
 
-The same approach can be used for other MCP servers on Windows, adjusting the package name as needed for different server types.
+### macOS and Linux
+
+Use `npx` directly:
+
+```json
+{
+  "mcp": {
+    "puppeteer": {
+      "type": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-puppeteer"],
+      "enabled": true
+    }
+  }
+}
+```
+
+{% /tab %}
+{% /tabs %}
+
+## MCP Server Examples
+
+These examples use the current `mcp` config format. In VS Code, edit existing servers in **Settings → Agent Behaviour → MCP Servers**, or add these entries under the top-level `mcp` key in `kilo.jsonc` / `kilo.json` (or ask the agent to add them).
 
 ### Figma Desktop
 
@@ -573,9 +496,6 @@ Add the test MCP server for development:
 }
 ```
 
-{% /tab %}
-{% /tabs %}
-
 ## Finding and Installing MCP Servers
 
 Kilo Code does not come with any pre-installed MCP servers. You'll need to find and install them separately.
@@ -597,6 +517,12 @@ After configuring an MCP server, Kilo Code will automatically detect available t
 
 Example: "Analyze the performance of my API" might use an MCP tool that tests API endpoints.
 
+### Server instructions and resources
+
+When a connected MCP server provides instructions, Kilo adds them to the model context so the agent can follow the server's usage guidance. Kilo omits those instructions when every tool from that server is denied.
+
+Resource-capable servers also make the `list_mcp_resources`, `list_mcp_resource_templates`, and `read_mcp_resource` tools available to the agent. Resource templates describe parameterized URIs; the agent fills in a template, then reads the resulting resource URI. Resource listing and reads use Kilo's normal read approval flow.
+
 ## Troubleshooting MCP Servers
 
 {% tabs %}
@@ -606,14 +532,6 @@ Example: "Analyze the performance of my API" might use an MCP tool that tests AP
 - **`needs_auth` status:** For remote servers with OAuth, the extension will show a notification to start the auth flow. Click it to authenticate.
 - **`failed` status:** Check the CLI output for error details. Ensure commands and paths are correct.
 - **Tool Not Available:** Confirm the server is properly implementing the tool and it's not disabled in settings.
-
-{% /tab %}
-{% tab label="VSCode (Legacy)" %}
-
-- **Server Not Responding:** Check if the server process is running and verify network connectivity
-- **Permission Errors:** Ensure proper API keys and credentials are configured in your `mcp_settings.json` (for global settings) or `.kilocode/mcp.json` (for project settings).
-- **Tool Not Available:** Confirm the server is properly implementing the tool and it's not disabled in settings
-- **Slow Performance:** Try adjusting the network timeout value for the specific MCP server
 
 {% /tab %}
 {% tab label="CLI" %}
